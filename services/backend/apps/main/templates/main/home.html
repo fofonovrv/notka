@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notka | Dashboard</title>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-main: #2d3436;
+            --text-muted: #636e72;
+            --accent: #74b9ff;
+            --accent-soft: #e1f5fe;
+            --shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        body {
+            font-family: -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0; padding: 20px;
+        }
+
+        header { text-align: center; margin-bottom: 40px; }
+        header h1 { font-weight: 300; font-size: 2.5rem; margin: 0; }
+        
+        /* Стили статистики */
+        .stats-bar {
+            max-width: 800px;
+            margin: 0 auto 40px;
+            display: flex;
+            justify-content: space-around;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+        }
+        .stat-item { text-align: center; }
+        .stat-value { display: block; font-size: 1.8rem; font-weight: bold; color: var(--accent); }
+        .stat-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .note-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            border-left: 5px solid var(--accent);
+        }
+
+        .note-content {
+            font-size: 1rem;
+            margin-bottom: 20px;
+            color: var(--text-main);
+            flex-grow: 1;
+        }
+
+        .note-footer {
+            display: flex;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+        }
+
+        .tag {
+            background: var(--accent-soft);
+            color: var(--accent);
+            padding: 2px 8px;
+            border-radius: 5px;
+            margin-right: 5px;
+            font-size: 0.7rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Notka 👩‍💼</h1>
+    <p>Публичный дайджест заметок администратора</p>
+</header>
+
+<section class="stats-bar">
+    <div class="stat-item">
+        <span class="stat-value">{{ stats.notes }}</span>
+        <span class="stat-label">Заметок</span>
+    </div>
+    <div class="stat-item">
+        <span class="stat-value">{{ stats.users }}</span>
+        <span class="stat-label">Юзеров</span>
+    </div>
+    <div class="stat-item">
+        <span class="stat-value">{{ stats.voice }}</span>
+        <span class="stat-label">Голосовых</span>
+    </div>
+</section>
+
+<main class="container">
+    {% for note in notes %}
+    <article class="note-card">
+        <div class="note-content">
+            {{ note.content|truncatechars:100 }}
+        </div>
+        
+        <div class="note-footer">
+            <div style="flex-grow: 1;">
+                {% for tag in note.tags.all %}
+                <span class="tag">#{{ tag.name }}</span>
+                {% endfor %}
+            </div>
+            <span>{{ note.created_at|date:"d.m.Y" }}</span>
+        </div>
+    </article>
+    {% empty %}
+    <p style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Здесь пока пусто. Создайте первую заметку от имени admin!</p>
+    {% endfor %}
+</main>
+
+</body>
+</html>

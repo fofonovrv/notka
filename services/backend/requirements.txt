@@ -1,0 +1,14 @@
+Django==5.2.10
+django-ninja==1.5.0
+django-ninja-jwt==5.4.4
+django-celery-beat==2.8.1
+django-cors-headers==4.7.0
+django-redis==6.0.0
+psycopg==3.3.2
+celery==5.6.2
+uvicorn==0.40.0
+aio-pika==9.5.8
+pydantic==2.12.5
+pydantic-settings==2.12.0
+dj-database-url==3.1.0
+aiohttp==3.13.3

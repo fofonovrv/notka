@@ -1,0 +1,122 @@
+x-backend-defaults: &backend-defaults
+
+  image: ghcr.io/romess/notka_backend:latest
+  restart: always
+  env_file:
+    - ./services/backend/.env
+    - .env
+  volumes:
+    - ./volumes/media_files:/app/media
+    - ./volumes/staticfiles:/app/staticfiles
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    rabbitmq:
+      condition: service_healthy
+  environment:
+    - LOGGING_LEVEL=DEBUG
+    - POSTGRES_HOST=postgres
+    - REDIS_HOST=redis
+    - RABBITMQ_HOST=rabbitmq
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    command: postgres -c 'config_file=/etc/postgresql/postgresql.conf'
+    volumes:
+      - ./volumes/postgres_data:/var/lib/postgresql/data
+      - ./volumes/postgres_config/postgresql.conf:/etc/postgresql/postgresql.conf
+    env_file:
+      - .env
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes:
+      - ./volumes/redis_data:/data
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:4.0-management
+    ports:
+      - "15672:15672"
+    env_file:
+      - .env
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "rabbitmq-diagnostics -q ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+
+  backend:
+    <<: *backend-defaults
+    command: uvicorn core.asgi:application --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    environment:
+      - SERVICE_ROLE=backend
+
+  worker:
+    <<: *backend-defaults
+    command: celery -A core worker --pool=threads -c 50
+    environment:
+      - SERVICE_ROLE=worker
+
+  beat:
+    <<: *backend-defaults
+    command: celery -A core beat -l info --scheduler django_celery_beat.schedulers:DatabaseScheduler
+    environment:
+      - SERVICE_ROLE=beat
+
+  bot:
+    image: ghcr.io/romess/notka_bot:latest
+    volumes:
+      - ./volumes/media_files:/app/media
+      - ./logs:/app/logs
+    restart: always
+    env_file:
+      - ./services/bot/.env
+      - .env
+    environment:
+      - RABBITMQ_DEFAULT_USER=${RABBITMQ_DEFAULT_USER}
+      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_DEFAULT_PASS}
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      backend:
+        condition: service_started
+
+  nginx:
+    image: nginx:1.25-alpine
+    ports:
+      - "9080:9080"
+    volumes:
+      - ./services/backend/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./volumes/staticfiles:/static
+      - ./volumes/media_files:/media
+    depends_on:
+      backend:
+        condition: service_started
+    restart: always
+
+

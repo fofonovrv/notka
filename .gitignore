@@ -1,0 +1,64 @@
+# Файлы окружения
+.env
+*.env
+
+# Override для локальной разработки
+docker-compose.override.yml
+
+# --- Django ---
+# База данных
+db.sqlite3
+*.sqlite3
+
+# Статические файлы и медиа, которые генерируются локально
+/staticfiles/
+/media/
+
+# --- Python ---
+# Игнорируем кэш и скомпилированные файлы
+**/__pycache__/
+*.pyc
+
+# Игнорируем виртуальное окружение
+.venv/
+venv/
+env/
+
+# Артефакты от тестов
+.pytest_cache/
+.coverage
+htmlcov/
+
+# --- Docker ---
+# Данные в volumes
+volumes/**/*
+!**/volumes/**/.gitkeep
+
+# --- Логи ---
+**/*.log
+**/*.log.*
+
+# --- Файлы IDE и редакторов ---
+.idea/
+.vscode/
+.vscode
+*.swp
+
+# --- Системные файлы (macOS, Windows) ---
+.DS_Store
+Thumbs.db
+
+# --- Инструменты (Ruff, MyPy) ---
+.ruff_cache/
+.mypy_cache/
+
+# --- Сборка Python ---
+build/
+dist/
+*.egg-info/
+*.bak
+*.tmp
+
+# --- Логи ---
+**/logs/*
+!**/logs/.gitkeep
