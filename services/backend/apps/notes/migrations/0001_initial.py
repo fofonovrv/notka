@@ -6,7 +6,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies = [
@@ -15,35 +14,82 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.CreateModel(
-            name='Tag',
+            name="Tag",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('name', models.CharField(max_length=50, unique=True)),
-                ('color', models.CharField(default='#A0A0A0', max_length=7)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("name", models.CharField(max_length=50, unique=True)),
+                ("color", models.CharField(default="#A0A0A0", max_length=7)),
             ],
         ),
         migrations.CreateModel(
-            name='Note',
+            name="Note",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('title', models.CharField(blank=True, max_length=255, verbose_name='Заголовок')),
-                ('content', models.TextField(blank=True, verbose_name='Текст заметки')),
-                ('note_type', models.CharField(choices=[('TEXT', 'Текст'), ('VOICE', 'Голос'), ('IMAGE', 'Изображение')], default='TEXT', max_length=10)),
-                ('raw_content', models.TextField(blank=True, null=True)),
-                ('source_file_id', models.CharField(blank=True, max_length=255, null=True)),
-                ('is_processed', models.BooleanField(default=True)),
-                ('is_favorite', models.BooleanField(default=False)),
-                ('is_archived', models.BooleanField(default=False)),
-                ('reminder_at', models.DateTimeField(blank=True, null=True)),
-                ('latitude', models.FloatField(blank=True, null=True)),
-                ('longitude', models.FloatField(blank=True, null=True)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
-                ('user', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='notes', to=settings.AUTH_USER_MODEL)),
-                ('tags', models.ManyToManyField(blank=True, related_name='notes', to='notes.tag')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                (
+                    "title",
+                    models.CharField(
+                        blank=True, max_length=255, verbose_name="Заголовок"
+                    ),
+                ),
+                ("content", models.TextField(blank=True, verbose_name="Текст заметки")),
+                (
+                    "note_type",
+                    models.CharField(
+                        choices=[
+                            ("TEXT", "Текст"),
+                            ("VOICE", "Голос"),
+                            ("IMAGE", "Изображение"),
+                        ],
+                        default="TEXT",
+                        max_length=10,
+                    ),
+                ),
+                ("raw_content", models.TextField(blank=True, null=True)),
+                (
+                    "source_file_id",
+                    models.CharField(blank=True, max_length=255, null=True),
+                ),
+                ("is_processed", models.BooleanField(default=True)),
+                ("is_favorite", models.BooleanField(default=False)),
+                ("is_archived", models.BooleanField(default=False)),
+                ("reminder_at", models.DateTimeField(blank=True, null=True)),
+                ("latitude", models.FloatField(blank=True, null=True)),
+                ("longitude", models.FloatField(blank=True, null=True)),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
+                (
+                    "user",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="notes",
+                        to=settings.AUTH_USER_MODEL,
+                    ),
+                ),
+                (
+                    "tags",
+                    models.ManyToManyField(
+                        blank=True, related_name="notes", to="notes.tag"
+                    ),
+                ),
             ],
             options={
-                'ordering': ['-is_favorite', '-created_at'],
+                "ordering": ["-is_favorite", "-created_at"],
             },
         ),
     ]

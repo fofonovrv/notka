@@ -2,6 +2,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import Field
 from typing import List
 
+
 class Settings(BaseSettings):
     DEBUG: bool = False
     SERVICE_ROLE: str = "backend"
@@ -22,4 +23,5 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
     bot_token: str = ""
 
-settings = Settings() 
+
+settings = Settings()

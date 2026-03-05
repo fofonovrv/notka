@@ -1,2 +1,2 @@
 def some_helper():
-    pass 
+    pass

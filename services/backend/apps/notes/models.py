@@ -17,16 +17,14 @@ class Note(models.Model):
         IMAGE = "IMAGE", "Изображение"
 
     user = models.ForeignKey(
-        settings.AUTH_USER_MODEL, 
-        on_delete=models.CASCADE, 
-        related_name='notes'
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notes"
     )
     title = models.CharField(max_length=255, blank=True, verbose_name="Заголовок")
     content = models.TextField(blank=True, verbose_name="Текст заметки")
     note_type = models.CharField(
         max_length=10, choices=NoteType.choices, default=NoteType.TEXT
     )
-    raw_content = models.TextField(blank=True, null=True) 
+    raw_content = models.TextField(blank=True, null=True)
     source_file_id = models.CharField(max_length=255, blank=True, null=True)
     is_processed = models.BooleanField(default=True)
 
@@ -34,10 +32,10 @@ class Note(models.Model):
     tags = models.ManyToManyField(Tag, related_name="notes", blank=True)
     is_favorite = models.BooleanField(default=False)
     is_archived = models.BooleanField(default=False)
-    
+
     # Киллер-фича: Напоминания о заметке
     reminder_at = models.DateTimeField(null=True, blank=True)
-    
+
     # Киллер-фича: Гео (Заметка там, где вы были)
     latitude = models.FloatField(null=True, blank=True)
     longitude = models.FloatField(null=True, blank=True)
@@ -46,7 +44,7 @@ class Note(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        ordering = ['-is_favorite', '-created_at']
+        ordering = ["-is_favorite", "-created_at"]
 
     def __str__(self):
         return self.title or self.content[:30]

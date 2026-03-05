@@ -8,10 +8,11 @@ import asyncio
 
 logger = logging.getLogger(__name__)
 
+
 class RabbitMQPublisher:
     _connection = None
     _channel = None
-    _lock = Lock() 
+    _lock = Lock()
 
     @classmethod
     async def _get_channel(cls):
@@ -30,14 +31,22 @@ class RabbitMQPublisher:
                         # loop=settings.RABBITMQ_LOOP # В async-view Django, loop будет автоматом
                     )
                     cls._channel = await cls._connection.channel()
-                    logger.info("Successfully connected to RabbitMQ and opened channel.")
+                    logger.info(
+                        "Successfully connected to RabbitMQ and opened channel."
+                    )
                 except Exception as e:
                     logger.error(f"Failed to connect to RabbitMQ: {e}")
                     raise
             return cls._channel
 
     @classmethod
-    async def publish_message(cls, queue_name: str, message: dict, routing_key: str = '', exchange_name: str = ''):
+    async def publish_message(
+        cls,
+        queue_name: str,
+        message: dict,
+        routing_key: str = "",
+        exchange_name: str = "",
+    ):
         """
         Публикует сообщение в RabbitMQ.
 
@@ -58,10 +67,10 @@ class RabbitMQPublisher:
             # Публикуем сообщение
             await channel.default_exchange.publish(
                 aio_pika.Message(
-                    body=json.dumps(message).encode(), # Сообщение должно быть байтами
-                    content_type='application/json'
+                    body=json.dumps(message).encode(),  # Сообщение должно быть байтами
+                    content_type="application/json",
                 ),
-                routing_key=queue_name # Для default exchange routing_key = queue_name
+                routing_key=queue_name,  # Для default exchange routing_key = queue_name
             )
             logger.info(f"Message published to queue '{queue_name}': {message}")
         except Exception as e:
@@ -69,7 +78,7 @@ class RabbitMQPublisher:
             # Возможно, нужно очистить соединение/канал при ошибке, чтобы переподключиться
             cls._channel = None
             cls._connection = None
-            raise # Переподнять исключение, чтобы вызывающий код мог его обработать
+            raise  # Переподнять исключение, чтобы вызывающий код мог его обработать
 
     @classmethod
     def publish_message_sync(queue_name: str, message: dict):

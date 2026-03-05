@@ -6,10 +6,12 @@ from typing import Callable, Dict, Any, Awaitable
 
 logger = logging.getLogger(__name__)
 
+
 class RabbitMQConsumer:
     """
     Класс для управления подключением к RabbitMQ и потреблением сообщений из очередей.
     """
+
     def __init__(self, host: str, port: int, user: str, password: str):
         self._host = host
         self._port = port
@@ -17,7 +19,7 @@ class RabbitMQConsumer:
         self._password = password
         self._connection: aio_pika.RobustConnection | None = None
         self._channel: aio_pika.Channel | None = None
-        self._consumers: Dict[str, asyncio.Task] = {} # Для хранения задач потребителей
+        self._consumers: Dict[str, asyncio.Task] = {}  # Для хранения задач потребителей
 
     async def connect(self):
         """Устанавливает стабильное соединение с RabbitMQ."""
@@ -67,13 +69,15 @@ class RabbitMQConsumer:
                 logger.warning(f"Error closing RabbitMQ connection: {e}")
         self._connection = None
 
-    async def start_consuming(self, queue_name: str, handler: Callable[[Dict[str, Any]], Awaitable[None]]):
+    async def start_consuming(
+        self, queue_name: str, handler: Callable[[Dict[str, Any]], Awaitable[None]]
+    ):
         """
         Начинает слушать сообщения из указанной очереди.
         Каждое сообщение будет передано в асинхронный handler.
         """
         if not self._channel:
-            await self.connect() # Попытка переподключиться, если нет канала
+            await self.connect()  # Попытка переподключиться, если нет канала
 
         if queue_name in self._consumers and not self._consumers[queue_name].done():
             logger.warning(f"Consumer for queue '{queue_name}' is already running.")
@@ -88,23 +92,32 @@ class RabbitMQConsumer:
                     async for message in queue_iter:
                         async with message.process():
                             try:
-                                payload = json.loads(message.body.decode('utf-8'))
+                                payload = json.loads(message.body.decode("utf-8"))
                                 await handler(payload)
                             except json.JSONDecodeError:
-                                logger.error(f"Failed to decode JSON from message: {message.body.decode('utf-8')}", exc_info=True)
+                                logger.error(
+                                    f"Failed to decode JSON from message: {message.body.decode('utf-8')}",
+                                    exc_info=True,
+                                )
                             except Exception as e:
-                                logger.error(f"Error in message handler for queue '{queue_name}': {e}", exc_info=True)
+                                logger.error(
+                                    f"Error in message handler for queue '{queue_name}': {e}",
+                                    exc_info=True,
+                                )
                                 # Если обработка сообщения упала, можно Nack-нуть его,
                                 # чтобы оно вернулось в очередь или ушло в DLQ (Dead Letter Queue)
                                 # await message.nack()
                                 # Для простоты пока просто логируем и acknowledge (process())
                                 # Чтобы сообщение не пропадало, можно настроить retry_count и DLQ
-            
+
             task = asyncio.create_task(consumer_task())
             self._consumers[queue_name] = task
             logger.info(f"Started consuming messages from queue: '{queue_name}'")
         except Exception as e:
-            logger.error(f"Failed to start consuming from queue '{queue_name}': {e}", exc_info=True)
+            logger.error(
+                f"Failed to start consuming from queue '{queue_name}': {e}",
+                exc_info=True,
+            )
             raise
 
     async def stop_consuming(self, queue_name: str):
@@ -126,13 +139,13 @@ class RabbitMQConsumer:
             await self.connect()
 
         await self._channel.declare_queue(queue_name, durable=True)
-        
+
         await self._channel.default_exchange.publish(
             aio_pika.Message(
-                body=json.dumps(message).encode('utf-8'),
-                content_type='application/json',
-                delivery_mode=aio_pika.DeliveryMode.PERSISTENT
+                body=json.dumps(message).encode("utf-8"),
+                content_type="application/json",
+                delivery_mode=aio_pika.DeliveryMode.PERSISTENT,
             ),
-            routing_key=queue_name
+            routing_key=queue_name,
         )
         logger.info(f"Message published to queue '{queue_name}'")
