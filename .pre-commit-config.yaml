@@ -1,0 +1,10 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    # Используй актуальную версию Ruff
+    rev: v0.3.2
+    hooks:
+      # Запуск линтера (поиск ошибок)
+      - id: ruff
+        args: [ --fix ]
+      # Запуск форматера (PEP8 стилизация)
+      - id: ruff-format

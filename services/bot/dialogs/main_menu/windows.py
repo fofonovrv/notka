@@ -1,7 +1,9 @@
 from aiogram_dialog import Window
-from aiogram_dialog.widgets.kbd import Start, Row
-from aiogram_dialog.widgets.text import Const
+
+# from aiogram_dialog.widgets.kbd import Start, Row
+# from aiogram_dialog.widgets.text import Const
 from aiogram_dialog.widgets.media import StaticMedia
+
 # from ..feedback.states import FeedbackDialog
 from aiogram.types import ContentType
 from .states import MainMenu
@@ -14,16 +16,15 @@ main_menu_window = Window(
         url=MENU_IMAGE_URL,
         type=ContentType.PHOTO,
     ),
-    #Const("Выбери нейросеть для общения"),
-    #Row(
+    # Const("Выбери нейросеть для общения"),
+    # Row(
     #    Start(Const("Gemini"), id="llm_dialog", state=LLMDialog.start),
-
-    #),
+    # ),
     # Row(
     #     Start(Const("✍️ Обратная связь"), id="feedback", state=FeedbackDialog.awaiting_message),
     # ),
-    #Row(
+    # Row(
     #    Start(Const("Подписка на безлимит"), id="sub", state="subscription_dialog:main"),
-    #),
+    # ),
     state=MainMenu.main,
 )

@@ -1,4 +1,3 @@
-import os
 from pathlib import Path
 from pydantic_settings import BaseSettings
 from pydantic import Field
@@ -14,6 +13,7 @@ LOGS_FILE = LOGS_DIR / "bot.log"
 LOGS_DIR.mkdir(parents=True, exist_ok=True)
 if not LOGS_FILE.exists():
     LOGS_FILE.touch()
+
 
 class Settings(BaseSettings):
     bot_token: str
@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     class Config:
         env_file = ".env"
 
+
 settings = None
 
 try:
@@ -41,7 +42,7 @@ try:
     storage = RedisStorage.from_url(
         url=settings.redis_url,
         key_builder=DefaultKeyBuilder(with_destiny=True),
-        state_ttl=timedelta(days=30)
+        state_ttl=timedelta(days=30),
     )
 except Exception as e:
     logging.basicConfig(level=logging.INFO)
@@ -49,40 +50,35 @@ except Exception as e:
     sys.exit(1)
 
 LOGGING = {
-    'version': 1,
-    'disable_existing_loggers': False,
-    'formatters': {
-        'console': {
-            'format': '%(asctime)s %(name)-12s %(levelname)-8s %(message)s',
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "console": {
+            "format": "%(asctime)s %(name)-12s %(levelname)-8s %(message)s",
         },
-        'file': {
-            'format': '%(asctime)s %(name)-12s %(levelname)-8s %(message)s'
-        }
+        "file": {"format": "%(asctime)s %(name)-12s %(levelname)-8s %(message)s"},
     },
-    'handlers': {
-        'console': {
-            'class': 'logging.StreamHandler',
-            'formatter': 'console'
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": "console"},
+        "file": {
+            "level": settings.logging_level,
+            "class": "logging.handlers.RotatingFileHandler",
+            "formatter": "file",
+            "filename": str(LOGS_FILE),  # Используем переменную пути
+            "backupCount": settings.logging_backup_count,
+            "maxBytes": settings.logging_max_bytes,
         },
-        'file': {
-            'level': settings.logging_level,
-            'class': 'logging.handlers.RotatingFileHandler',
-            'formatter': 'file',
-            'filename': str(LOGS_FILE),  # Используем переменную пути
-            'backupCount': settings.logging_backup_count,
-            'maxBytes': settings.logging_max_bytes,
-        }
     },
-    'loggers': {
-        '': {
-            'level': settings.logging_level,
-            'handlers': ['console', 'file'],
+    "loggers": {
+        "": {
+            "level": settings.logging_level,
+            "handlers": ["console", "file"],
         },
-        'aiormq.connection': {
-            'level': 'INFO',
-            'handlers': ['console'],
-            'propagate': False,
+        "aiormq.connection": {
+            "level": "INFO",
+            "handlers": ["console"],
+            "propagate": False,
         },
-    }
+    },
 }
 dictConfig(LOGGING)

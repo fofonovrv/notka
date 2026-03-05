@@ -1,6 +1,9 @@
-from typing import Any, Optional
-from .models import Note
+from typing import Any
+
 from apps.users.models import User
+
+from .models import Note
+
 
 class NoteService:
     @staticmethod
@@ -8,12 +11,8 @@ class NoteService:
         """Создает заметку в базе данных."""
         # Находим пользователя (используем aget для асинхронности)
         user: User = await User.objects.aget(telegram_id=str(telegram_id))
-        
-        note: Note = await Note.objects.acreate(
-            user=user,
-            content=content,
-            **kwargs
-        )
+
+        note: Note = await Note.objects.acreate(user=user, content=content, **kwargs)
         return note
 
     @staticmethod

@@ -1,9 +1,8 @@
 from django.urls import path
-from .views import home 
-from django.contrib import admin
+from .views import home
 
 
 app_name = "main"
 urlpatterns = [
-    path('', home, name='home'),
+    path("", home, name="home"),
 ]
