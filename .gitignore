@@ -34,10 +34,6 @@ htmlcov/
 volumes/**/*
 !**/volumes/**/.gitkeep
 
-# --- Логи ---
-**/*.log
-**/*.log.*
-
 # --- Файлы IDE и редакторов ---
 .idea/
 .vscode/
@@ -60,5 +56,5 @@ dist/
 *.tmp
 
 # --- Логи ---
-**/logs/*
-!**/logs/.gitkeep
+**/*.log
+**/*.log.*
