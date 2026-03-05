@@ -1,4 +1,4 @@
-name: CI/CD Pipeline
+name: CI Notka
 
 on:
   push:
@@ -6,7 +6,6 @@ on:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
 
 jobs:
   # 1. Проверка качества кода
@@ -20,14 +19,15 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: 'pip'
 
-      - name: Install dependencies
+      - name: Install linter
         run: pip install ruff
 
       - name: Lint with Ruff
         run: |
-          ruff check . --exit-zero
-          ruff format --check . --exit-zero
+          ruff check .
+          ruff format --check .
 
   # 2. Сборка и отправка образов
   build-and-push:
@@ -39,11 +39,15 @@ jobs:
 
     strategy:
       matrix:
-        service: [backend, bot] # Параллельная сборка двух сервисов
+        service: [backend, bot]
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
+      - name: Lowercase Repository Owner
+        run: |
+          echo "OWNER=${GITHUB_REPOSITORY_OWNER,,}" >> ${GITHUB_ENV}
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -55,13 +59,14 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # Приводим имя образа к нижнему регистру (обязательно для Docker)
       - name: Extract metadata
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}_${{ matrix.service }}
-          tags: type=raw,value=latest
+          images: ${{ env.REGISTRY }}/${{ env.OWNER }}/notka_${{ matrix.service }}
+          tags: |
+            type=raw,value=latest
+            type=sha,format=long
 
       - name: Build and push
         uses: docker/build-push-action@v5
@@ -69,23 +74,6 @@ jobs:
           context: ./services/${{ matrix.service }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-  # 3. Деплой на сервер
-  deploy:
-    needs: build-and-push
-    runs-on: ubuntu-latest
-    steps:
-      - name: Deploy via SSH
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USERNAME }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          port: ${{ secrets.SSH_PORT }}
-          script: |
-            cd /opt/notka
-            docker compose pull
-            docker compose up -d
-            docker image prune -f
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
